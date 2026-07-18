@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareSync - Patient Portal Prototype</title>
+    <!-- Tailwind CSS for high-fidelity UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Multilingual Dictionary mapping all UI components to the 7 target languages
+        const translations = {
+            en: {
+                title: "CareSync",
+                statusTitle: "At-a-Glance Status Overview",
+                currentPhase: "Current Phase: Chemotherapy (Cycle 2 of 6)",
+                nextMilestone: "Next Milestone: Follow-up PET-CT Scan on August 15, 2026",
+                ncgStatus: "NCG Guideline Status: Concordant",
+                timelineTitle: "Clinical Care Timeline",
+                t1Title: "Pathology Report - Histopathology",
+                t1Desc: "Biopsy confirms Invasive Ductal Carcinoma. Hormone receptor status: ER+/PR+, HER2-.",
+                t2Title: "Oncology Consultation",
+                t2Desc: "Treatment plan formalized based on NCG guidelines. Initiated adjuvant chemotherapy.",
+                faqTitle: "Frequently Asked Questions (FAQ)",
+                q1: "How is my medical data protected?",
+                a1: "Your data is encrypted both at rest and in transit using AES-256 protocols on secure cloud architecture, strictly aligned with DPDP and GDPR security standards.",
+                q2: "Can I choose who sees my reports?",
+                a2: "Yes. Through the Consent Management Center, you hold granular control over which hospitals, doctors, or researchers have access to your health profile.",
+                q3: "How do I withdraw my data processing consent?",
+                a3: "You can instantly revoke consent for any non-essential data processing at any time by visiting the Data Rights Portal in the footer.",
+                footerPrivacy: "Privacy Notice",
+                footerConsent: "Consent Management Center",
+                footerRights: "Data Rights Portal",
+                complianceNote: "CareSync is engineered in strict compliance with the India DPDP Act 2023 and European Union GDPR regulations."
+            },
+            hi: {
+                title: "केयरसिंक (CareSync)",
+                statusTitle: "एक नज़र में स्थिति की समीक्षा",
+                currentPhase: "वर्तमान चरण: कीमोथेरेपी (चक्र 2 ऑफ 6)",
+                nextMilestone: "अगला लक्ष्य: 15 अगस्त, 2026 को फॉलो-अप पेट-सीटी (PET-CT) स्कैन",
+                ncgStatus: "NCG गाइडलाइन स्थिति: अनुकूल (Concordant)",
+                timelineTitle: "क्लिनिकल केयर टाइमलाइन",
+                t1Title: "पैथोलॉजी रिपोर्ट - हिस्टोपैथोलॉजी",
+                t1Desc: "बायोप्सी इनवेसिव डक्टल कार्सिनोमा की पुष्टि करती है। हार्मोन रिसेप्टर स्थिति: ER+/PR+, HER2-.",
+                t2Title: "ऑन्कोलॉजी परामर्श",
+                t2Desc: "NCG दिशानिर्देशों के आधार पर उपचार योजना को अंतिम रूप दिया गया। सहायक कीमोथेरेपी शुरू की गई।",
+                faqTitle: "अक्सर पूछे जाने वाले प्रश्न (FAQ)",
+                q1: "मेरे मेडिकल डेटा की सुरक्षा कैसे की जाती है?",
+                a1: "आपका डेटा DPDP और GDPR सुरक्षा मानकों के सख्त अनुपालन में, सुरक्षित क्लाउड आर्किटेक्चर पर AES-256 प्रोटोकॉल का उपयोग करके एन्क्रिप्ट किया गया है।",
+                q2: "क्या मैं चुन सकता हूँ कि मेरी रिपोर्ट कौन देखे?",
+                a2: "हाँ। सहमति प्रबंधन केंद्र के माध्यम से, आपके पास इस बात पर पूर्ण नियंत्रण है कि किन अस्पतालों, डॉक्टरों या शोधकर्ताओं के पास आपकी स्वास्थ्य प्रोफ़ाइल तक पहुंच है।",
+                q3: "मैं अपनी डेटा प्रोसेसिंग सहमति कैसे वापस ले सकता हूँ?",
+                a3: "आप फुटर में डेटा राइट्स पोर्टल पर जाकर किसी भी समय गैर-आवश्यक डेटा प्रोसेसिंग के लिए सहमति तुरंत रद्द कर सकते हैं।",
+                footerPrivacy: "गोपनीयता नोटिस",
+                footerConsent: "सहमति प्रबंधन केंद्र",
+                footerRights: "डेटा अधिकार पोर्टल",
+                complianceNote: "केयरसिंक को भारत DPDP अधिनियम 2023 और यूरोपीय संघ GDPR विनियमों के सख्त अनुपालन में तैयार किया गया है।"
+            },
+            te: {
+                title: "కేర్‌సింక్ (CareSync)",
+                statusTitle: "ఒక్క చూపులో ప్రస్తుత స్థితి",
+                currentPhase: "ప్రస్తుత దశ: కీమోథెరపీ (సైకిల్ 2 ఆఫ్ 6)",
+                nextMilestone: "తదుపరి మైలురాయి: ఆగస్టు 15, 2026న ఫాలో-అప్ PET-CT స్కాన్",
+                ncgStatus: "NCG గైడ్‌లైన్ స్థితి: అనుకూలంగా ఉంది (Concordant)",
+                timelineTitle: "చికిత్స కాలక్రమం (Timeline)",
+                t1Title: "పాథాలజీ రిపోర్ట్ - హిస్టోపాథాలజీ",
+                t1Desc: "బయాప్సీ ఇన్వేసివ్ డక్టల్ కార్సినోమాను ధృవీకరిస్తుంది. హార్మోన్ రిసెప్టర్ స్థితి: ER+/PR+, HER2-.",
+                t2Title: "ఆంకాలజీ సంప్రదింపులు",
+                t2Desc: "NCG మార్గదర్శకాల ఆధారంగా చికిత్స ప్రణాళిక ఖరారు చేయబడింది. సహాయక కీమోథెరపీ ప్రారంభించబడింది.",
+                faqTitle: "తరచుగా అడిగే ప్రశ్నలు (FAQ)",
+                q1: "నా వైద్య డేటా ఎలా రక్షించబడుతుంది?",
+                a1: "DPDP మరియు GDPR భద్రతా ప్రమాణాలకు అనుగుణంగా మీ డేటా AES-256 ప్రోటోకాల్‌లను ఉపయోగించి సురక్షితమైన క్లౌడ్‌లో ఎన్‌క్రిప్ట్ చేయబడింది.",
+                q2: "నా నివేదికలను ఎవరు చూడాలో నేను ఎంచుకోవచ్చా?",
+                a2: "అవును. సమ్మతి నిర్వహణ కేంద్రం ద్వారా, ఏ ఆసుపత్రులు, వైద్యులు లేదా పరిశోధకులు మీ ఆరోగ్య ప్రొఫైల్‌ను యాక్సెస్ చేయవచ్చనే దానిపై మీకు పూర్తి నియంత్రణ ఉంటుంది.",
+                q3: "నా డేటా ప్రాసెస్ సమ్మతిని నేను ఎలా ఉపసంహరించుకోవాలి?",
+                a3: "మీరు ఫుటర్‌లోని డేటా రైట్స్ పోర్టల్‌ని సందర్శించడం ద్వారా ఏ సమయంలోనైనా అవసరం లేని డేటా ప్రాసెసింగ్ సమ్మతిని తక్షణమే ఉపసంహరించుకోవచ్చు.",
+                footerPrivacy: "గోపनीयता నోటీసు",
+                footerConsent: "సమ్మతి నిర్వహణ కేంద్రం",
+                footerRights: "డేటా హక్కుల పోర్టల్",
+                complianceNote: "భారతదేశ DPDP చట్టం 2023 మరియు యూరోపియన్ యూనియన్ GDPR నిబంధనలకు కట్టుబడి కేర్‌సింక్ రూపొందించబడింది."
+            },
+            ta: {
+                title: "கேர்சின்க் (CareSync)",
+                statusTitle: "ஒரே பார்வையில் தற்போதைய நிலை",
+                currentPhase: "தற்போதைய நிலை: கீமோதெரபி (சுழற்சி 2 இல் 6)",
+                nextMilestone: "அடுத்த மைல்கல்: ஆகஸ்ட் 15, 2026 அன்று பின்தொடர்தல் PET-CT ஸ்கேன்",
+                ncgStatus: "NCG வழிகாட்டுதல் நிலை: இணக்கமானது (Concordant)",
+                timelineTitle: "சிகிச்சை காலவரிசை",
+                t1Title: "நோயியல் அறிக்கை - ஹிஸ்டோபாதாலஜி",
+                t1Desc: "பயாப்ஸி ஊடுருவக்கூடிய டக்டல் கார்சினோமாவை உறுதிப்படுத்துகிறது. ஹார்மோன் ஏற்பி நிலை: ER+/PR+, HER2-.",
+                t2Title: "புற்றுநோயியல் ஆலோசனை",
+                t2Desc: "NCG வழிகாட்டுதல்களின் அடிப்படையில் சிகிச்சை திட்டம் முறைப்படுத்தப்பட்டது. सहायक கீமோதெரபி தொடங்கப்பட்டது.",
+                faqTitle: "அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)",
+                q1: "எனது மருத்துவ தரவு எவ்வாறு பாதுகாக்கப்படுகிறது?",
+                a1: "DPDP மற்றும் GDPR பாதுகாப்பு தரநிலைகளின்படி, உங்கள் தரவு AES-256 நெறிமுறைகளைப் பயன்படுத்தி பாதுகாப்பான கிளவுட் கட்டமைப்பில் குறியாக்கம் செய்யப்பட்டுள்ளது.",
+                q2: "எனது அறிக்கைகளை யார் பார்ப்பது என்று நான் தேர்வு செய்யலாமா?",
+                a2: "ஆம். ஒப்புதல் மேலாண்மை மையம் மூலம், எந்த மருத்துவமனைகள், மருத்துவர்கள் அல்லது ஆராய்ச்சியாளர்கள் உங்கள் சுகாதார சுயவிவரத்தை அணுகலாம் என்பதில் உங்களுக்கு முழுமையான கட்டுப்பாடு உள்ளது.",
+                q3: "எனது தரவு செயலாக்க ஒப்புதலை நான் எவ்வாறு திரும்பப் பெறுவது?",
+                a3: "அடிக்குறிப்பில் உள்ள தரவு உரிமைகள் போர்ட்டலுக்குச் சென்று எந்த நேரத்திலும் அத்தியாவசியமற்ற தரவு செயலாக்கத்திற்கான ஒப்புதலை உடனடியாகத் திரும்பப் பெறலாம்.",
+                footerPrivacy: "தனியுரிமை அறிவிப்பு",
+                footerConsent: "ஒப்புதல் மேலாண்மை மையம்",
+                footerRights: "தரவு உரிமைகள் போர்டல்",
+                complianceNote: "இந்தியாவின் DPDP சட்டம் 2023 மற்றும் ஐரோப்பிய ஒன்றியத்தின் GDPR விதிகளுக்கு இணங்க கேர்சின்க் வடிவமைக்கப்பட்டுள்ளது."
+            },
+            kn: {
+                title: "ಕೇರ್‌ಸಿಂಕ್ (CareSync)",
+                statusTitle: "ಒಂದು ನೋಟದಲ್ಲಿ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ",
+                currentPhase: "ಪ್ರಸ್ತುತ ಹಂತ: ಕೀಮೋಥೆರಪಿ (ಸೈಕಲ್ 2 ರ 6)",
+                nextMilestone: "ಮುಂದಿನ ಮೈಲಿಗಲ್ಲು: ಆಗಸ್ಟ್ 15, 2026 ರಂದು ಫಾಲೋ-ಅಪ್ PET-CT ಸ್ಕ್ಯಾನ್",
+                ncgStatus: "NCG ಮಾರ್ಗದರ್ಶಿ ಸ್ಥಿತಿ: ಅನುಸರಣೆಯಾಗಿದೆ (Concordant)",
+                timelineTitle: "ಚಿಕಿತ್ಸೆಯ ಕಾಲಾವಧಿ",
+                t1Title: "ರೋಗಶಾಸ್ತ್ರ ವರದಿ - ಹಿಸ್ಟೋಪಾಥಾಲಜಿ",
+                t1Desc: "ಬಯಾಪ್ಸಿ ಇನ್ವೇಸಿವ್ ಡಕ್ಟಲ್ ಕಾರ್ಸಿನೋಮಾವನ್ನು ಖಚಿತಪಡಿಸುತ್ತದೆ. ಹಾರ್ಮೋನ್ ರಿಸೆಪ್ಟರ್ ಸ್ಥಿತಿ: ER+/PR+, HER2-.",
+                t2Title: "ಆಂಕೊಲಾಜಿ ಸಮಾಲೋಚನೆ",
+                t2Desc: "NCG ಮಾರ್ಗಸೂಚಿಗಳ ಆಧಾರದ ಮೇಲೆ ಚಿಕಿತ್ಸಾ ಯೋಜನೆಯನ್ನು ರೂಪಿಸಲಾಗಿದೆ. ಸಹಾಯಕ ಕೀಮೋಥೆರಪಿಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ.",
+                faqTitle: "ಪದೇ ಪದೇ ಕೇಳಲಾಗುವ ಪ್ರಶ್ನೆಗಳು (FAQ)",
+                q1: "ನನ್ನ ವೈದ್ಯಕೀಯ ಡೇಟಾವನ್ನು ಹೇಗೆ ರಕ್ಷಿಸಲಾಗಿದೆ?",
+                a1: "DPDP ಮತ್ತು GDPR ಭದ್ರತಾ ಮಾನದಂಡಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ನಿಮ್ಮ ಡೇಟಾವನ್ನು AES-256 ಪ್ರೋಟೋಕಾಲ್‌ಗಳನ್ನು ಬಳಸಿಕೊಂಡು ಸುರಕ್ಷಿತ ಕ್ಲೌಡ್‌ನಲ್ಲಿ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ.",
+                q2: "ನನ್ನ ವರದಿಗಳನ್ನು ಯಾರು ನೋಡಬೇಕೆಂದು ನಾನು ಆಯ್ಕೆ ಮಾಡಬಹುದೇ?",
+                a2: "ಹೌದು. ಸಮ್ಮತಿ ನಿರ್ವಹಣಾ ಕೇಂದ್ರದ ಮೂಲಕ, ಯಾವ ಆಸ್ಪತ್ರೆಗಳು, ವೈದ್ಯರು ಅಥವಾ ಸಂಶೋಧಕರು ನಿಮ್ಮ ಆರೋಗ್ಯ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಪ್ರವೇಶಿಸಬಹುದು ಎಂಬುದರ ಕುರಿತು ನೀವು ಸಂಪೂರ್ಣ ನಿಯಂತ್ರಣವನ್ನು ಹೊಂದಿರುತ್ತೀರಿ.",
+                q3: "ನನ್ನ ಡೇಟಾ ಪ್ರಕ್ರಿಯೆಯ ಸಮ್ಮತಿಯನ್ನು ನಾನು ಹೇಗೆ ಹಿಂಪಡೆಯಬಹುದು?",
+                a3: "ಅಡಿಟಿಪ್ಪಣಿಯಲ್ಲಿರುವ ಡೇಟಾ ಹಕ್ಕುಗಳ ಪೋರ್ಟಲ್‌ಗೆ ಭೇಟಿ ನೀಡುವ ಮೂಲಕ ನೀವು ಯಾವುದೇ ಸಮಯದಲ್ಲಿ ಅಗತ್ಯವಿಲ್ಲದ ಡೇಟಾ ಪ್ರಕ್ರಿಯೆಯ ಸಮ್ಮತಿಯನ್ನು ತಕ್ಷಣವೇ ಹಿಂಪಡೆಯಬಹುದು.",
+                footerPrivacy: "ಗೌಪ್ಯತೆ ಸೂಚನೆ",
+                footerConsent: "ಸಮ್ಮತಿ ನಿರ್ವಹಣಾ ಕೇಂದ್ರ",
+                footerRights: "ಡೇಟಾ ಹಕ್ಕುಗಳ ಪೋರ್ಟಲ್",
+                complianceNote: "ಕೇರ್‌ಸಿಂಕ್ ಅನ್ನು ಭಾರತದ DPDP ಕಾಯ್ದೆ 2023 ಮತ್ತು ಯುರೋಪಿಯನ್ ಯೂನಿಯನ್ GDPR ನಿಯಮಗಳಿಗೆ ಅನುಸಾರವಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ."
+            },
+            ml: {
+                title: "കെയർസിങ്ക് (CareSync)",
+                statusTitle: "ഒറ്റനോട്ടത്തിൽ നിലവിലെ അവസ്ഥ",
+                currentPhase: "നിലവിലെ ഘട്ടം: കീമോതെറാപ്പി (സൈക്കിൾ 2 ഓഫ് 6)",
+                nextMilestone: "അടുത്ത നാഴികക്കല്ല്: 2026 ഓഗസ്റ്റ് 15-ന് ഫോളോ-അപ്പ് PET-CT സ്കാൻ",
+                ncgStatus: "NCG ഗൈഡ്‌ലൈൻ സ്റ്റാറ്റസ്: അനുയോജ്യമാണ് (Concordant)",
+                timelineTitle: "ചികിത്സാ സമയക്രമം",
+                t1Title: "പതോളജി റിപ്പോർട്ട് - ഹിസ്റ്റോപതോളജി",
+                t1Desc: "ബയോപ്സി ഇൻവേസിവ് ഡക്റ്റൽ കാർസിനോമ സ്ഥിരീകരിക്കുന്നു. ഹോർമോൺ റിസപ്റ്റർ നില: ER+/PR+, HER2-.",
+                t2Title: "ഓങ്കോളജി കൺസൾട്ടേഷൻ",
+                t2Desc: "NCG മാർഗ്ഗനിർദ്ദേശങ്ങൾ അടിസ്ഥാനമാക്കി ചികിത്സാ പദ്ധതി രൂപീകരിച്ചു. കീമോതെറാപ്പി ആരംഭിച്ചു.",
+                faqTitle: "പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ (FAQ)",
+                q1: "എന്റെ മെഡിക്കൽ ഡാറ്റ എങ്ങനെ സംരക്ഷിക്കപ്പെടുന്നു?",
+                a1: "DPDP, GDPR സുരക്ഷാ മാനദണ്ഡങ്ങൾ കർശനമായി പാലിച്ചുകൊണ്ട് നിങ്ങളുടെ ഡാറ്റ AES-256 പ്രോട്ടോക്കോളുകൾ ഉപയോഗിച്ച് സുരക്ഷിതമായ ക്ലൗഡ് ആർക്കിടെക്ചറിൽ എൻക്രിപ്റ്റ് ചെയ്തിരിക്കുന്നു.",
+                q2: "എന്റെ റിപ്പോർട്ടുകൾ ആരെല്ലാം കാണണമെന്ന് എനിക്ക് തീരുമാനിക്കാമോ?",
+                a2: "അതെ. കൺസെന്റ് മാനേജ്‌മെന്റ് സെന്റർ വഴി, ഏതൊക്കെ ആശുപത്രികൾക്കും ഡോക്ടർമാർക്കും ഗവേഷകർക്കും നിങ്ങളുടെ ഹെൽത്ത് പ്രൊഫൈൽ ആക്‌സസ് ചെയ്യാം എന്നതിൽ നിങ്ങൾക്ക് പൂർണ്ണ നിയന്ത്രണമുണ്ട്.",
+                q3: "ഡാറ്റ പ്രോസസ്സിംഗ് സമ്മതം എനിക്ക് എങ്ങനെ പിൻവലിക്കാം?",
+                a3: "ഫൂട്ടറിലെ ഡാറ്റാ റൈറ്റ്സ് പോർട്ടൽ സന്ദർശിച്ച് നിങ്ങൾക്ക് എപ്പോൾ വേണമെങ്കിലും അവശ്യേതര ഡാറ്റാ പ്രോസസ്സിംഗിനുള്ള സമ്മതം ഉടനടി പിൻവലിക്കാവുന്നതാണ്.",
+                footerPrivacy: "സ്വകാര്യതാ അറിയിപ്പ്",
+                footerConsent: "സമ്മത മാനേജ്മെന്റ് സെന്റർ",
+                footerRights: "ഡാറ്റാ അവകാശ പോർട്ടൽ",
+                complianceNote: "കെയർസിങ്ക് ഇന്ത്യ DPDP ആക്റ്റ് 2023, യൂറോപ്യൻ യൂണിയൻ GDPR ചട്ടങ്ങൾ എന്നിവയ്ക്ക് അനുസൃതമായാണ് രൂപകൽപ്പന ചെയ്തിരിക്കുന്നത്."
+            },
+            mr: {
+                title: "केअरसिंक (CareSync)",
+                statusTitle: "एका दृष्टिक्षेपात स्थिती",
+                currentPhase: "सध्याचा टप्पा: केमोथेरपी (सायकल २ पैकी ६)",
+                nextMilestone: "पुढील टप्पा: १५ ऑगस्ट, २०२६ रोजी फॉलो-अप PET-CT स्कॅन",
+                ncgStatus: "NCG मार्गदर्शक तत्त्वे स्थिती: सुसंगत (Concordant)",
+                timelineTitle: "उपचार टाइमलाइन",
+                t1Title: "पॅथॉलॉजी रिपोर्ट - हिस्टोपॅथॉलॉजी",
+                t1Desc: "बायोप्सी इनव्हेसिव्ह डक्टल कार्सिनोमाची पुष्टी करते. संप्रेरक स्वीकारक स्थिती: ER+/PR+, HER2-.",
+                t2Title: "ऑन्कोलॉजी सल्लामसलत",
+                t2Desc: "NCG मार्गदर्शक तत्त्वांच्या आधारे उपचार योजना निश्चित केली. केमोथेरपी सुरू केली.",
+                faqTitle: "नेहमी विचारले जाणारे प्रश्न (FAQ)",
+                q1: "माझा वैद्यकीय डेटा कसा सुरक्षित ठेवला जातो?",
+                a1: "तुमचा डेटा DPDP आणि GDPR सुरक्षा मानकांच्या काटेकोर अनुपालनामध्ये, सुरक्षित क्लाउड आर्किटेक्चरवर AES-256 प्रोटोकॉल वापरून एनक्रिप्ट केला आहे.",
+                q2: "माझे रिपोर्ट कोणी पाहावे हे मी निवडू शकतो का?",
+                a2: "होय. संमती व्यवस्थापन केंद्राद्वारे, कोणत्या रुग्णालयांना, डॉक्टरांना किंवा संशोधकांना तुमच्या आरोग्य प्रोफाइलमध्ये प्रवेश आहे यावर तुमचे पूर्ण नियंत्रण असते.",
+                q3: "मी माझी डेटा प्रोसेसिंग संमती कशी काढून घेऊ शकतो?",
+                a3: "तुम्ही फुटरमधील डेटा राइट्स पोर्टलला भेट देऊन कोणत्याही वेळी गैर-आवश्यक डेटा प्रक्रियेसाठी दिलेली संमती त्वरित रद्द करू शकता.",
+                footerPrivacy: "गोपनीयता नोटीस",
+                footerConsent: "संमती व्यवस्थापन केंद्र",
+                footerRights: "डेटा अधिकार पोर्टल",
+                complianceNote: "केअरसिंकची रचना भारत DPDP कायदा २०२३ आणि युरोपियन युनियन GDPR नियमांच्या काटेकोर अनुपालनामध्ये करण्यात आली आहे."
+            }
+        };
+
+        // Logic to instantly translate the entire DOM seamlessly when dropdown changes
+        function changeLanguage(lang) {
+            document.getElementById('nav-title').innerText = translations[lang].title;
+            document.getElementById('status-title').innerText = translations[lang].statusTitle;
+            document.getElementById('current-phase').innerText = translations[lang].currentPhase;
+            document.getElementById('next-milestone').innerText = translations[lang].nextMilestone;
+            document.getElementById('ncg-status').innerText = translations[lang].ncgStatus;
+            document.getElementById('timeline-title').innerText = translations[lang].timelineTitle;
+            document.getElementById('t1-title').innerText = translations[lang].t1Title;
+            document.getElementById('t1-desc').innerText = translations[lang].t1Desc;
+            document.getElementById('t2-title').innerText = translations[lang].t2Title;
+            document.getElementById('t2-desc').innerText = translations[lang].t2Desc;
+            document.getElementById('faq-title').innerText = translations[lang].faqTitle;
+            document.getElementById('q1').innerText = translations[lang].q1;
+            document.getElementById('a1').innerText = translations[lang].a1;
+            document.getElementById('q2').innerText = translations[lang].q2;
+            document.getElementById('a2').innerText = translations[lang].a2;
+            document.getElementById('q3').innerText = translations[lang].q3;
+            document.getElementById('a3').innerText = translations[lang].a3;
+            document.getElementById('footer-privacy').innerText = translations[lang].footerPrivacy;
+            document.getElementById('footer-consent').innerText = translations[lang].footerConsent;
+            document.getElementById('footer-rights').innerText = translations[lang].footerRights;
+            document.getElementById('compliance-note').innerText = translations[lang].complianceNote;
+        }
+
+        // Modal triggers for presentation demonstration
+        function toggleModal(id, show) {
+            const modal = document.getElementById(id);
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans flex flex-col min-h-screen">
+
+    <!-- 1. Global Header with Language-at-the-Top Strategy -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 px-6 py-4 shadow-sm flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">C</div>
+            <span id="nav-title" class="text-xl font-bold tracking-tight text-slate-900">CareSync</span>
+        </div>
+        <div>
+            <!-- Language Dropdown selector targeting the 6 regional languages + English -->
+            <select onchange="changeLanguage(this.value)" class="bg-slate-100 border border-slate-300 rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="ml">മലയാളം (Malayalam)</option>
+                <option value="mr">मराठी (Marathi)</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 space-y-8">
+        <!-- 2. NCG-Aligned At-a-Glance Status Dashboard -->
+        <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+            <h2 id="status-title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2 h-4 bg-blue-600 rounded-full"></span>At-a-Glance Status Overview
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <p id="current-phase" class="text-sm font-semibold text-slate-700">Current Phase: Chemotherapy (Cycle 2 of 6)</p>
+                    <p id="next-milestone" class="text-xs text-slate-500 mt-1">Next Milestone: Follow-up PET-CT Scan on August 15, 2026</p>
+                </div>
+                <div class="flex items-center justify-between bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+                    <span id="ncg-status" class="text-sm font-bold text-emerald-800">NCG Guideline Status: Concordant</span>
+                    <span class="px-2 py-0.5 bg-emerald-600 text-white rounded text-[10px] font-bold uppercase tracking-wide">Verified</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Chronological Patient Care Timeline -->
+        <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
+            <h2 id="timeline-title" class="text-lg font-bold text-slate-900">Clinical Care Timeline</h2>
+            <div class="relative border-l-2 border-slate-200 pl-6 ml-3 space-y-6">
+                <!-- Timeline Event 1 -->
+                <div class="relative">
+                    <div class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-blue-600 border-4 border-white"></div>
+                    <div class="flex justify-between items-start">
+                        <h3 id="t1-title" class="text-sm font-bold text-slate-900">Pathology Report - Histopathology</h3>
+                        <span class="text-xs text-slate-400 font-medium">July 10, 2026</span>
+                    </div>
+                    <p id="t1-desc" class="text-sm text-slate-600 mt-1">Biopsy confirms Invasive Ductal Carcinoma. Hormone receptor status: ER+/PR+, HER2-.</p>
+                </div>
+                <!-- Timeline Event 2 -->
+                <div class="relative">
+                    <div class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-slate-300 border-4 border-white"></div>
+                    <div class="flex justify-between items-start">
+                        <h3 id="t2-title" class="text-sm font-bold text-slate-900">Oncology Consultation</h3>
+                        <span class="text-xs text-slate-400 font-medium">July 12, 2026</span>
+                    </div>
+                    <p id="t2-desc" class="text-sm text-slate-600 mt-1">Treatment plan formalized based on NCG guidelines. Initiated adjuvant chemotherapy.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Dynamic FAQ Component -->
+        <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+            <h2 id="faq-title" class="text-lg font-bold text-slate-900">Frequently Asked Questions (FAQ)</h2>
+            <div class="space-y-3">
+                <div class="border-b border-slate-100 pb-3">
+                    <h4 id="q1" class="text-sm font-bold text-slate-800">How is my medical data protected?</h4>
+                    <p id="a1" class="text-xs text-slate-600 mt-1">Your data is encrypted both at rest and in transit using AES-256 protocols on secure cloud architecture, strictly aligned with DPDP and GDPR standards.</p>
+                </div>
+                <div class="border-b border-slate-100 pb-3">
+                    <h4 id="q2" class="text-sm font-bold text-slate-800">Can I choose who sees my reports?</h4>
+                    <p id="a2" class="text-xs text-slate-600 mt-1">Yes. Through the Consent Management Center, you hold granular control over which hospitals, doctors, or researchers have access to your health profile.</p>
+                </div>
+                <div>
+                    <h4 id="q3" class="text-sm font-bold text-slate-800">How do I withdraw my data processing consent?</h4>
+                    <p id="a3" class="text-xs text-slate-600 mt-1">You can instantly revoke consent for any non-essential data processing at any time by visiting the Data Rights Portal in the footer.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 5. Compliant Footer with Modals for DPDP/GDPR Controls -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-8 px-6 mt-auto border-t border-slate-800">
+        <div class="max-w-4xl w-full mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="space-x-4">
+                <button onclick="toggleModal('privacy-modal', true)" id="footer-privacy" class="hover:text-white transition-colors underline bg-transparent border-none cursor-pointer">Privacy Notice</button>
+                <button onclick="toggleModal('consent-modal', true)" id="footer-consent" class="hover:text-white transition-colors underline bg-transparent border-none cursor-pointer">Consent Management Center</button>
+                <button onclick="toggleModal('rights-modal', true)" id="footer-rights" class="hover:text-white transition-colors underline bg-transparent border-none cursor-pointer">Data Rights Portal</button>
+            </div>
+            <p id="compliance-note" class="text-center md:text-right text-[11px] max-w-sm">CareSync is engineered in strict compliance with the India DPDP Act 2023 and European Union GDPR regulations.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: Privacy Notice -->
+    <div id="privacy-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto space-y-4 shadow-xl">
+            <h3 class="text-base font-bold text-slate-900">DPDP & GDPR Privacy Notice</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">We collect specific diagnostic metrics exclusively to provide automated, NCG-aligned guidance summaries. Your data will never be utilized for commercial tracking or secondary profiling without proactive intent.</p>
+            <button onclick="toggleModal('privacy-modal', false)" class="w-full bg-slate-900 text-white font-medium py-2 rounded-lg text-xs hover:bg-slate-800 transition-colors">Close Notice</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Consent Management Center -->
+    <div id="consent-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full space-y-4 shadow-xl">
+            <h3 class="text-base font-bold text-slate-900">Consent Management Center</h3>
+            <div class="space-y-3">
+                <label class="flex items-start gap-3 p-2 bg-slate-50 rounded border border-slate-100 cursor-pointer">
+                    <input type="checkbox" checked disabled class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-800">Core Report Ingestion (Mandatory)</p>
+                        <p class="text-[10px] text-slate-500">Required to process uploaded files for NCG evaluation dashboards.</p>
+                    </div>
+                </label>
+                <label class="flex items-start gap-3 p-2 bg-slate-50 rounded border border-slate-100 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-800">Anonymized Clinical Aggregation (Optional)</p>
+                        <p class="text-[10px] text-slate-500">Allows structural metrics to contribute to broader academic observational registries.</p>
+                    </div>
+                </label>
+            </div>
+            <button onclick="toggleModal('consent-modal', false)" class="w-full bg-blue-600 text-white font-medium py-2 rounded-lg text-xs hover:bg-blue-700 transition-colors">Save Preferences</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Data Rights Portal -->
+    <div id="rights-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full space-y-4 shadow-xl">
+            <h3 class="text-base font-bold text-slate-900">Data Rights Management</h3>
+            <p class="text-xs text-slate-600">Exercise your legal data sovereignty rights as granted by relevant data governance laws:</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="alert('Export request submitted. An encrypted copy of your personal data file will compile shortly.')" class="border border-slate-300 text-slate-700 p-2 rounded text-xs hover:bg-slate-50 font-medium">Request Portability (GDPR)</button>
+                <button onclick="alert('Erasure protocol initiated. Your data storage profiles will clear within required legal limits.')" class="border border-red-200 text-red-700 p-2 rounded text-xs hover:bg-red-50 font-medium">Right to Erasure / Deletion</button>
+            </div>
+            <button onclick="toggleModal('rights-modal', false)" class="w-full bg-slate-900 text-white font-medium py-2 rounded-lg text-xs hover:bg-slate-800 transition-colors">Exit Portal</button>
+        </div>
+    </div>
+
+</body>
+</html>
